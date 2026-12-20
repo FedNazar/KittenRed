@@ -100,7 +100,9 @@ static const uint8_t KITTEN_RED_PACKED_TOKEN_TYPES_INDICES[KITTEN_RED_PACKED_TOK
     35, 39, 43, 47, 51, 55, 59, 63,
 };
 
-__attribute__((target("avx2")))
+// These functions are always inlined because of the GCC bug 54412 on 64-bit Windows
+
+__attribute__((target("avx2"), always_inline))
 static inline __m256i KittenRed_PackTokenTypesIntoBytes(__m256i tokenTypes)
 {	
     // This approach is slightly faster on AMD CPUs, because VPMULLD instruction
@@ -120,21 +122,21 @@ static inline __m256i KittenRed_PackTokenTypesIntoBytes(__m256i tokenTypes)
     return _mm256_and_si256(or3, _mm256_set1_epi32(0xFF));
 }
 
-__attribute__((target("avx2")))
+__attribute__((target("avx2"), always_inline))
 static inline __m256i KittenRed_GetTokenTypeFromPackedTokens(__m256i tokens, __m256i tokenTypeMasks)
 {
     __m256i shifted = _mm256_srli_epi16(tokens, 6);
     return _mm256_and_si256(shifted, tokenTypeMasks);
 }
 
-__attribute__((target("avx2")))
+__attribute__((target("avx2"), always_inline))
 static inline __m256i KittenRed_GetLowOffsetBitsFromPackedTokens(__m256i tokens, __m256i lowOffsetBitsMasks)
 {
     __m256i shifted = _mm256_srli_epi16(tokens, 4);
     return _mm256_and_si256(shifted, lowOffsetBitsMasks);
 }
 
-__attribute__((target("avx2")))
+__attribute__((target("avx2"), always_inline))
 static inline void KittenRed_GenerateInputPosShiftMask(__m256i dataSliceLengths, uint8_t* maskAddr, __m256i matchMask)
 {
     __m256i mask = _mm256_andnot_si256(matchMask, dataSliceLengths);
