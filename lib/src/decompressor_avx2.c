@@ -101,7 +101,7 @@ static const uint8_t KITTEN_RED_PACKED_TOKEN_TYPES_INDICES[KITTEN_RED_PACKED_TOK
 };
 
 __attribute__((target("avx2")))
-inline __m256i KittenRed_PackTokenTypesIntoBytes(__m256i tokenTypes)
+static inline __m256i KittenRed_PackTokenTypesIntoBytes(__m256i tokenTypes)
 {	
     // This approach is slightly faster on AMD CPUs, because VPMULLD instruction
     // is significantly faster there than on Intel ones, so I left it commented out:
@@ -121,21 +121,21 @@ inline __m256i KittenRed_PackTokenTypesIntoBytes(__m256i tokenTypes)
 }
 
 __attribute__((target("avx2")))
-inline __m256i KittenRed_GetTokenTypeFromPackedTokens(__m256i tokens, __m256i tokenTypeMasks)
+static inline __m256i KittenRed_GetTokenTypeFromPackedTokens(__m256i tokens, __m256i tokenTypeMasks)
 {
     __m256i shifted = _mm256_srli_epi16(tokens, 6);
     return _mm256_and_si256(shifted, tokenTypeMasks);
 }
 
 __attribute__((target("avx2")))
-inline __m256i KittenRed_GetLowOffsetBitsFromPackedTokens(__m256i tokens, __m256i lowOffsetBitsMasks)
+static inline __m256i KittenRed_GetLowOffsetBitsFromPackedTokens(__m256i tokens, __m256i lowOffsetBitsMasks)
 {
     __m256i shifted = _mm256_srli_epi16(tokens, 4);
     return _mm256_and_si256(shifted, lowOffsetBitsMasks);
 }
 
 __attribute__((target("avx2")))
-inline void KittenRed_GenerateInputPosShiftMask(__m256i dataSliceLengths, uint8_t* maskAddr, __m256i matchMask)
+static inline void KittenRed_GenerateInputPosShiftMask(__m256i dataSliceLengths, uint8_t* maskAddr, __m256i matchMask)
 {
     __m256i mask = _mm256_andnot_si256(matchMask, dataSliceLengths);
     _mm256_store_si256((__m256i*)maskAddr, mask);
